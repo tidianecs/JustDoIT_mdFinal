@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import type { Session } from "@supabase/supabase-js";
 import { supabase } from "@/lib/supabase";
+import { removePushToken } from "@/lib/notifications";
 
 // what every screen can use from the auth context
 type AuthValue = {
@@ -55,8 +56,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return null;
   }
 
-  // sign out of the current account
+  // sign out: first remove this phone's token, while still signed in
   async function signOut() {
+    if (session) {
+      await removePushToken(session.user.id);
+    }
     await supabase.auth.signOut();
   }
 

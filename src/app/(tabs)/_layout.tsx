@@ -2,10 +2,12 @@ import { Redirect, Tabs } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { useAuth } from "@/context/AuthContext";
 import { TodosProvider } from "@/context/TodosContext";
+import { useTheme } from "@/context/ThemeContext";
 
 // the three tabs, only for signed in users
 export default function TabsLayout() {
   const { session } = useAuth();
+  const { colors } = useTheme();
 
   // not signed in: go to the sign in screen
   if (!session) {
@@ -15,14 +17,31 @@ export default function TabsLayout() {
   // the tasks are shared by the Today and Streak tabs
   return (
     <TodosProvider>
-      <Tabs screenOptions={{ tabBarActiveTintColor: "#216e39" }}>
-        {/* today's tasks */}
+      <Tabs
+        screenOptions={{
+          // header colors
+          headerStyle: { backgroundColor: colors.background },
+          headerTintColor: colors.text,
+          headerTitleStyle: { fontWeight: "600" },
+          headerShadowVisible: false,
+          // tab bar colors
+          tabBarStyle: { backgroundColor: colors.card, borderTopColor: colors.border },
+          tabBarActiveTintColor: colors.text,
+          tabBarInactiveTintColor: colors.subtext,
+          tabBarLabelStyle: { fontSize: 11, fontWeight: "500" },
+        }}
+      >
+        {/* today's tasks (filled icon when the tab is open) */}
         <Tabs.Screen
           name="index"
           options={{
             title: "Today",
-            tabBarIcon: ({ color, size }) => (
-              <Ionicons name="checkbox-outline" size={size} color={color as string} />
+            tabBarIcon: ({ color, size, focused }) => (
+              <Ionicons
+                name={focused ? "checkbox" : "checkbox-outline"}
+                size={size}
+                color={color as string}
+              />
             ),
           }}
         />
@@ -31,8 +50,12 @@ export default function TabsLayout() {
           name="streak"
           options={{
             title: "Streak",
-            tabBarIcon: ({ color, size }) => (
-              <Ionicons name="flame-outline" size={size} color={color as string} />
+            tabBarIcon: ({ color, size, focused }) => (
+              <Ionicons
+                name={focused ? "flame" : "flame-outline"}
+                size={size}
+                color={color as string}
+              />
             ),
           }}
         />
@@ -41,8 +64,12 @@ export default function TabsLayout() {
           name="profile"
           options={{
             title: "Profile",
-            tabBarIcon: ({ color, size }) => (
-              <Ionicons name="person-outline" size={size} color={color as string} />
+            tabBarIcon: ({ color, size, focused }) => (
+              <Ionicons
+                name={focused ? "person" : "person-outline"}
+                size={size}
+                color={color as string}
+              />
             ),
           }}
         />

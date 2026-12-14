@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "434046848325",
+    "project_id": "justdoit-8a35b",
+    "storage_bucket": "justdoit-8a35b.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:434046848325:android:e53676eadecf0a7d76822c",
+        "android_client_info": {
+          "package_name": "com.ditix.JustDoIt"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCoH5CqWS4SynbO8kioYS84Gwup2C_XDw4"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
