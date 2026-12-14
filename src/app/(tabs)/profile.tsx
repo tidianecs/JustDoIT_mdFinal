@@ -4,6 +4,7 @@ import {
   Text,
   Pressable,
   Linking,
+  Platform,
   StyleSheet,
   ScrollView,
   Switch,
@@ -42,8 +43,16 @@ export default function Profile() {
     async function restore() {
       try {
         const saved = await AsyncStorage.getItem(avatarKey);
-        // keep it only if the file still exists on the phone
-        if (saved && new File(saved).exists) {
+        if (!saved) {
+          return;
+        }
+        // web: the photo is saved as text, there is no file to check
+        if (Platform.OS === "web") {
+          setAvatarUri(saved);
+          return;
+        }
+        // phone: keep it only if the file still exists
+        if (new File(saved).exists) {
           setAvatarUri(saved);
         }
       } catch {
@@ -71,6 +80,14 @@ export default function Profile() {
   // copy the temporary photo into the app's documents, then save its path
   async function savePhoto(tempUri: string) {
     try {
+      // web: no file system, the browser gives the photo as text, save it directly
+      if (Platform.OS === "web") {
+        await AsyncStorage.setItem(avatarKey, tempUri);
+        setAvatarUri(tempUri);
+        setNotice(null);
+        return;
+      }
+
       const source = new File(tempUri);
       const target = new File(Paths.document, `avatar-${Date.now()}${source.extension}`);
       await source.copy(target);
@@ -143,7 +160,8 @@ export default function Profile() {
   // remove the photo file and its saved path
   async function removePhoto() {
     try {
-      if (avatarUri) {
+      // phone only: delete the photo file
+      if (avatarUri && Platform.OS !== "web") {
         const old = new File(avatarUri);
         if (old.exists) {
           old.delete();

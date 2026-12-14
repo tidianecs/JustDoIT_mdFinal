@@ -8,6 +8,7 @@ import {
   RefreshControl,
   ActivityIndicator,
   Alert,
+  Platform,
   StyleSheet,
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
@@ -88,19 +89,30 @@ export default function Today() {
     }
   }
 
+  // delete the task and show an error if it failed
+  async function confirmDelete(todo: Todo) {
+    const message = await deleteTodo(todo.id);
+    if (message) {
+      Alert.alert("Error", message);
+    }
+  }
+
   // ask before deleting, a deletion cannot be undone
   function handleDelete(todo: Todo) {
+    // web: Alert buttons do not exist in the browser, use its own dialog
+    if (Platform.OS === "web") {
+      if (window.confirm(`Delete "${todo.title}"? This cannot be undone.`)) {
+        confirmDelete(todo);
+      }
+      return;
+    }
+
     Alert.alert("Delete task", `Delete "${todo.title}"? This cannot be undone.`, [
       { text: "Cancel", style: "cancel" },
       {
         text: "Delete",
         style: "destructive",
-        onPress: async () => {
-          const message = await deleteTodo(todo.id);
-          if (message) {
-            Alert.alert("Error", message);
-          }
-        },
+        onPress: () => confirmDelete(todo),
       },
     ]);
   }

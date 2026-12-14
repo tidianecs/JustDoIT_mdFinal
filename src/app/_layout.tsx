@@ -1,21 +1,23 @@
 import { useEffect } from "react";
 import { Stack, useRouter } from "expo-router";
-import { ActivityIndicator, View } from "react-native";
+import { ActivityIndicator, Platform, View } from "react-native";
 import { StatusBar } from "expo-status-bar";
 import * as Notifications from "expo-notifications";
 import { AuthProvider, useAuth } from "@/context/AuthContext";
 import { ThemeProvider, useTheme } from "@/context/ThemeContext";
 import { refreshPushToken } from "@/lib/notifications";
 
-// show notifications even when the app is open (default: nothing is shown)
-Notifications.setNotificationHandler({
-  handleNotification: async () => ({
-    shouldShowBanner: true,
-    shouldShowList: true,
-    shouldPlaySound: true,
-    shouldSetBadge: false,
-  }),
-});
+// show notifications even when the app is open (phones only, not the web)
+if (Platform.OS !== "web") {
+  Notifications.setNotificationHandler({
+    handleNotification: async () => ({
+      shouldShowBanner: true,
+      shouldShowList: true,
+      shouldPlaySound: true,
+      shouldSetBadge: false,
+    }),
+  });
+}
 
 // navigator that waits for the saved session before showing screens
 function RootNavigator() {
@@ -34,8 +36,8 @@ function RootNavigator() {
 
   // handle the tap that started the app, and the taps while it runs
   useEffect(() => {
-    // wait until the screens exist
-    if (loading) {
+    // wait until the screens exist (and no notifications on the web)
+    if (loading || Platform.OS === "web") {
       return;
     }
 

@@ -34,6 +34,16 @@ async function getToken(): Promise<string> {
 
 // called when the user turns reminders on: may show the system dialog
 export async function askForPushToken(): Promise<PushResult> {
+  // the web version cannot receive push notifications
+  if (Platform.OS === "web") {
+    return {
+      token: null,
+      granted: false,
+      canAskAgain: false,
+      error: "Reminders work in the mobile app, not in the browser.",
+    };
+  }
+
   // push notifications need a real phone, not a simulator
   if (!Device.isDevice) {
     return {
@@ -86,6 +96,11 @@ export async function removePushToken(userId: string) {
 
 // at each launch: if reminders are on, send the current token again (it can change)
 export async function refreshPushToken(userId: string) {
+  // the web version has no push token
+  if (Platform.OS === "web") {
+    return;
+  }
+
   try {
     // reminders off for this user: do nothing
     const { data } = await supabase
