@@ -1,6 +1,5 @@
 import { useState } from "react";
 import {
-  View,
   Text,
   TextInput,
   Pressable,
@@ -12,10 +11,12 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Link } from "expo-router";
 import { useAuth } from "@/context/AuthContext";
+import { lightColors } from "@/lib/colors";
 
 // create account screen
 export default function Signup() {
   const { signUp } = useAuth();
+  const colors = lightColors;
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
@@ -50,18 +51,21 @@ export default function Signup() {
   }
 
   return (
-    <SafeAreaView style={styles.safe}>
+    <SafeAreaView style={[styles.safe, { backgroundColor: colors.background }]}>
       <KeyboardAvoidingView
         style={styles.container}
         behavior={Platform.OS === "ios" ? "padding" : "height"}
       >
-        <Text style={styles.title}>Create account</Text>
-        <Text style={styles.subtitle}>Start your first streak today</Text>
+        <Text style={[styles.title, { color: colors.primary }]}>Create account</Text>
+        <Text style={[styles.subtitle, { color: colors.subtext }]}>
+          Start your first streak today
+        </Text>
 
         {/* email field */}
         <TextInput
-          style={styles.input}
+          style={[styles.input, { color: colors.text, borderColor: colors.border }]}
           placeholder="Email"
+          placeholderTextColor={colors.placeholder}
           value={email}
           onChangeText={setEmail}
           autoCapitalize="none"
@@ -71,8 +75,9 @@ export default function Signup() {
 
         {/* password field */}
         <TextInput
-          style={styles.input}
+          style={[styles.input, { color: colors.text, borderColor: colors.border }]}
           placeholder="Password (6 characters min.)"
+          placeholderTextColor={colors.placeholder}
           value={password}
           onChangeText={setPassword}
           secureTextEntry
@@ -80,31 +85,36 @@ export default function Signup() {
 
         {/* password confirmation field */}
         <TextInput
-          style={styles.input}
+          style={[styles.input, { color: colors.text, borderColor: colors.border }]}
           placeholder="Confirm password"
+          placeholderTextColor={colors.placeholder}
           value={confirm}
           onChangeText={setConfirm}
           secureTextEntry
         />
 
         {/* error message from the form or the server */}
-        {error && <Text style={styles.error}>{error}</Text>}
+        {error && <Text style={[styles.error, { color: colors.danger }]}>{error}</Text>}
 
         {/* create account button, disabled while waiting */}
         <Pressable
-          style={[styles.button, submitting && styles.buttonDisabled]}
+          style={[
+            styles.button,
+            { backgroundColor: colors.primary },
+            submitting && styles.buttonDisabled,
+          ]}
           onPress={handleSignup}
           disabled={submitting}
         >
           {submitting ? (
-            <ActivityIndicator color="#ffffff" />
+            <ActivityIndicator color={colors.primaryText} />
           ) : (
-            <Text style={styles.buttonText}>Create account</Text>
+            <Text style={[styles.buttonText, { color: colors.primaryText }]}>Create account</Text>
           )}
         </Pressable>
 
         {/* link back to the sign in screen */}
-        <Link href="/login" style={styles.link}>
+        <Link href="/login" style={[styles.link, { color: colors.primary }]}>
           Already have an account? Sign in
         </Link>
       </KeyboardAvoidingView>
@@ -112,11 +122,10 @@ export default function Signup() {
   );
 }
 
-// styles of the screen
+// layout styles (colors are set inline so they can follow the theme later)
 const styles = StyleSheet.create({
   safe: {
     flex: 1,
-    backgroundColor: "#ffffff",
   },
   container: {
     flex: 1,
@@ -127,30 +136,25 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 30,
     fontWeight: "bold",
-    color: "#216e39",
     textAlign: "center",
   },
   subtitle: {
     fontSize: 15,
-    color: "#666666",
     textAlign: "center",
     marginBottom: 16,
   },
   input: {
     height: 48,
     borderWidth: 1,
-    borderColor: "#cccccc",
     borderRadius: 10,
     paddingHorizontal: 14,
     fontSize: 16,
   },
   error: {
-    color: "#c0392b",
     textAlign: "center",
   },
   button: {
     height: 48,
-    backgroundColor: "#216e39",
     borderRadius: 10,
     justifyContent: "center",
     alignItems: "center",
@@ -160,12 +164,10 @@ const styles = StyleSheet.create({
     opacity: 0.6,
   },
   buttonText: {
-    color: "#ffffff",
     fontSize: 16,
     fontWeight: "600",
   },
   link: {
-    color: "#216e39",
     textAlign: "center",
     marginTop: 12,
   },
